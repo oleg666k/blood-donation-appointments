@@ -43,3 +43,29 @@ sequenceDiagram
         Service-->>UI: Booking confirmed (status = Booked)
         UI-->>Donor: Show appointment details & Booked status
     end
+Traceability to Use Case Specification (Book Appointment)
+
+Use Case Step / Extension,Sequence Diagram Flow / Block,Notes
+"Step 1–2 (Select type, show open slots)",Messages 1–6 (getAvailableSlots),Returns only slots with available capacity (capacity - active > 0).
+"Step 3–4 (Submit booking, check donor & slot)","Messages 7–9 (bookAppointment, active & slot check)",Validates BR-1 and BR-2 before creating a Booked record.
+Extension 3a (No open slots match),Covered in getAvailableSlots response,Empty open-slot list prompts donor to pick another type/filter.
+Extension 4a (Donor already has active appointment),alt [4a. Donor already has active appointment],Blocks duplicate active Booked/Confirmed appointment (BR-2).
+Extension 4b (Chosen slot is full),alt [4b. Slot has no available capacity left],Prevents overbooking when capacity is reached (BR-1).
+"Step 5–7 (Save Booked, send SMS, show result)",else [Slot available...] + messages after Insert Appointment,Persists Appointment in Booked status and returns confirmation.
+Extension 6a (SMS Service unavailable / timeout),alt [6a. SMS Service unavailable / timeout],Keeps Booked appointment intact and schedules retry instead of failing booking.
+
+stateDiagram-v2
+    [*] --> Booked : bookAppointment()
+
+    Booked --> Confirmed : confirmSlot() [availableSpots > 0]
+    Booked --> Cancelled : cancel() [before slot startAt]
+    Booked --> NoShow : markNoShow() [slot elapsed, donor absent]
+
+    Confirmed --> Completed : complete() [donation finished]
+    Confirmed --> Cancelled : cancel() [before slot startAt]
+    Confirmed --> NoShow : markNoShow() [slot elapsed, donor absent]
+
+    Completed --> [*]
+    Cancelled --> [*]
+    NoShow --> [*]
+States, Events, Guards, and OutcomesState / TransitionEvent / TriggerGuard / ConditionResulting State / EffectInitial → BookedbookAppointment()Donor has no active appointment and slot has capacityCreates Appointment in Booked; SMS confirmation triggeredBooked → ConfirmedconfirmSlot()Slot still has available capacity (BR-3)Moves appointment to ConfirmedBooked → Cancelledcancel()Current time is before slot startAt (BR-4)Moves appointment to Cancelled; frees slot spotConfirmed → Cancelledcancel()Current time is before slot startAt (BR-4)Moves appointment to Cancelled; frees slot spotConfirmed → Completedcomplete()Donation visit completed by nurseMoves appointment to Completed (terminal)Booked → NoShowmarkNoShow()Slot window passed without donor arrivalMoves appointment to NoShow (terminal)Confirmed → NoShowmarkNoShow()Slot window passed without donor arrivalMoves appointment to NoShow (terminal)Findings from Behavioral ModelingF1 — Unspecified Booked → Completed shortcut in use case spec: The Lab 1 use case focused on Book Appointment, whereas the state machine clarifies that a donor can also be marked NoShow from Booked or Confirmed if they miss the appointment window, while Completed normally follows Confirmed.F2 — Race condition between capacity check and Booked creation: In the sequence diagram, checking available capacity and inserting the Booked appointment are two separate interactions unless guarded by a transaction/lock on the slot; concurrent bookings could otherwise exceed capacity (BR-1).
