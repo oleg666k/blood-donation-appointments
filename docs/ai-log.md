@@ -6,11 +6,8 @@ Never give an AI tool passwords, keys or other people's personal data.
 
 ## Lab 1 — TODO: date
 
-| | |
-|---|---|
-| **Tool** | _TODO: e.g. Claude, ChatGPT, Gemini, Copilot_ |
-| **What I asked** | _TODO: which files you gave it, and the prompt or a summary of it. Your own version was committed first._ |
-| **What I accepted** | _TODO: which findings, and how you checked them — e.g. against the checklist of the lab, or by rendering the diagram again_ |
-| **What I rejected, and why** | _TODO: at least one thing — an answer of an AI is a suggestion, not a fact_ |
+## Lab 1
 
-<!-- Copy the block above for Lab 2, Lab 3, Lab 4 and Lab 5. -->
+* **Asked:**  Advice on how to structure the system description, use case diagram, and specification for Blood donation appointments (specifically focusing on Book Appointment as the main use case)
+* **Accepted:** Structured main use case around `Book Appointment` with explicit checks in step 4 and extensions `3a`, `4a`, `4b`, `6a`, and kept `SMS Service` as a supporting actor on the right.
+* **Rejected:** Excluded login/registration use cases and low-level UI form steps so use cases remain pure user goals.
