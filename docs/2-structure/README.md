@@ -57,7 +57,6 @@ classDiagram
     DonationType "1" -- "0..*" DonationSlot : defines type for
     Nurse "1" -- "0..*" DonationSlot : manages
     Appointment --> AppointmentStatus : status
-
 Class ResponsibilitiesClassResponsibilityDonorRepresents a blood donor who browses open slots and books or cancels an appointment.NurseRepresents medical staff managing donation slots and recording visit outcomes.DonationTypeDefines a type of blood donation (e.g., whole blood, plasma) and its standard duration.DonationSlotRepresents a scheduled time window at a center location with a fixed donor capacity.AppointmentRepresents a donor's reservation for a specific slot and tracks its lifecycle state.AppointmentStatusEnumerates the valid lifecycle states of an appointment (Booked, Confirmed, Completed, Cancelled, NoShow).
 Entity-Relationship Diagram (ERD)
 erDiagram
