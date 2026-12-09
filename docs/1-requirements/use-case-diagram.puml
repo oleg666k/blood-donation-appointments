@@ -2,21 +2,26 @@
 left to right direction
 skinparam packageStyle rectangle
 
-actor "Role One" as R1
-actor "Role Two" as R2
+actor "Donor" as Donor
+actor "Nurse" as Nurse
 
-rectangle "Name of Your System" {
-  usecase "Do Something" as UC1
-  usecase "Do Something Else" as UC2
-  usecase "Do a Third Thing" as UC3
-  usecase "Do a Fourth Thing" as UC4
+rectangle "Blood donation appointments" {
+  usecase "Browse Slots" as UC1
+  usecase "Book Appointment" as UC2
+  usecase "Cancel Appointment" as UC3
+  usecase "Manage Slots" as UC4
+  usecase "Record Donation Outcome" as UC5
 }
 
-actor "External\nSystem" as Ext <<system>>
+actor "SMS\nService" as SMS <<system>>
 
-R1 -- UC1
-R1 -- UC2
-R2 -- UC3
-R2 -- UC4
-UC2 -- Ext
+Donor --> UC1
+Donor --> UC2
+Donor --> UC3
+
+Nurse --> UC4
+Nurse --> UC5
+
+UC2 -- SMS
+UC3 -- SMS
 @enduml
