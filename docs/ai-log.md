@@ -20,3 +20,9 @@
 * **Asked:** Advice on designing a C4 Structurizr DSL model (workspace.dsl), container summary table, and an architecture decision record (ADR-001) for Blood donation appointments.
 * **Accepted:** Recommended splitting the system into Web Booking App, Booking API, and Relational Database, keeping SMS Service outside the system boundary, and documenting transactional capacity/active-booking checks in ADR-001.
 * **Rejected:** • Advised against splitting into microservices or adding extra internal components not needed for the core booking domain.
+
+## Lab 5
+
+* **Asked:** Advice on designing a vertical slice (src/booking.py), unit tests (tests/test_booking.py), and the Lab 5 verification report (docs/5-build/README.md) covering state transitions and model-to-code comparison.
+* **Accepted:** Recommended structuring AppointmentService with BR-1–BR-4 checks, 6a SMS retry queuing, a unittest suite, and a convergence / divergence / absence table comparing code against earlier models.
+* **Rejected:** Advised against adding a full web framework or external database driver so the vertical slice stays focused on core booking and lifecycle logic.
