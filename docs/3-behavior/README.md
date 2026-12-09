@@ -1,77 +1,45 @@
 # Lab 3 — Behavior
 
-## Sequence diagram: UC2 Do Something Else
-
-<!-- Replace the title with the number and the name of YOUR main use case — the one you specified in Lab 1. -->
+## Sequence Diagram: Book Appointment
 
 ```mermaid
 sequenceDiagram
-    actor User as Role One
-    participant Web as Web App
-    participant API
+    autonumber
+    actor Donor
+    participant UI as Web/Booking UI
+    participant Service as AppointmentService
     participant DB as Database
+    participant SMS as SMS Service
 
-    User->>Web: do something
-    Web->>API: POST /things
-    API->>DB: read what the rule needs
-    DB-->>API: rows
-    alt the rule says no
-        API-->>Web: 409 Conflict, with the reason
-        Web-->>User: shows the reason
-    else it is allowed
-        API->>DB: insert the thing
-        DB-->>API: saved
-        API-->>Web: 201 Created, with the thing
-        Web-->>User: shows the result
+    Donor->>UI: Select donation type & view slots
+    UI->>Service: getAvailableSlots(donationTypeId)
+    Service->>DB: Query open slots & active appointments
+    DB-->>Service: Slots & active counts
+    Service-->>UI: Open slots (capacity > active)
+    UI-->>Donor: Display available slots
+
+    Donor->>UI: Choose slot & submit booking
+    UI->>Service: bookAppointment(donorId, slotId)
+    Service->>DB: Check active appointment for donorId & lock slot
+
+    alt 4a. Donor already has active appointment
+        DB-->>Service: Active appointment exists
+        Service-->>UI: Reject booking (active appointment exists)
+        UI-->>Donor: Show existing active appointment
+    else 4b. Slot has no available capacity left
+        DB-->>Service: Slot full (active >= capacity)
+        Service-->>UI: Reject booking (slot full)
+        UI-->>Donor: Inform donor slot is full
+    else Slot available & no active appointment
+        Service->>DB: Insert Appointment (status = Booked)
+        DB-->>Service: Appointment saved (id, Booked)
+        Service->>SMS: Send booking confirmation(donorId, appointmentId)
+        alt 6a. SMS Service unavailable / timeout
+            SMS-->>Service: Timeout / error
+            Service->>DB: Queue SMS retry for appointmentId
+        else SMS delivered
+            SMS-->>Service: Sent OK
+        end
+        Service-->>UI: Booking confirmed (status = Booked)
+        UI-->>Donor: Show appointment details & Booked status
     end
-```
-
-How it follows the use case:
-
-| Use case | In the diagram |
-|---|---|
-| steps _TODO_ | _TODO: which messages_ |
-| extension _TODO_ | _TODO: which branch of `alt`_ |
-
-## State machine: SecondClass
-
-<!-- Replace SecondClass with the name of YOUR entity with a life cycle. -->
-
-```mermaid
-stateDiagram-v2
-    direction LR
-    [*] --> StateOne : create
-    StateOne --> StateTwo : eventOne [guard] / effect
-    StateOne --> StateFour : eventTwo
-    StateTwo --> StateThree : eventThree
-    StateThree --> [*]
-    StateFour --> [*]
-```
-
-The states are the values of the enumeration in the [class diagram](../2-structure/README.md).
-
-## State-event table
-
-Every state meets every event. A cell says what happens: **→ State** (a transition), **reject** (the user gets an
-error, nothing changes), **ignore** (nothing changes, no error) or **n/a** (the event cannot occur in this state).
-No cell stays empty.
-
-| State \ Event | eventOne | eventTwo | eventThree |
-|---|---|---|---|
-| **StateOne** | → StateTwo, if the guard holds; else reject | → StateFour | _TODO_ |
-| **StateTwo** | _TODO_ | _TODO_ | → StateThree |
-| **StateThree** | _TODO_ | _TODO_ | _TODO_ |
-| **StateFour** | _TODO_ | _TODO_ | _TODO_ |
-
-## Findings
-
-| # | Cell | What the table showed | Decision |
-|---|---|---|---|
-| **F1** | _TODO: State × event_ | _TODO: what you had not thought about_ | _TODO: what you decided, and what you changed in the diagram_ |
-
-## Tests that follow from the model (optional now — you automate at least one in Lab 5)
-
-| Test | Events | Expected | Covers |
-|---|---|---|---|
-| TC1 | _TODO_ | _TODO_ | the main path |
-| TC2 | _TODO_ | _TODO_ | a "reject" cell |
