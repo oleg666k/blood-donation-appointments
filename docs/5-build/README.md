@@ -31,7 +31,7 @@ python -m unittest discover -s tests -v
 
 | Area / Element | Model Reference | Code Status | Comparison Notes |
 | --- | --- | --- | --- |
-| `Book Appointment` main path & branches `4a`, `4b`, `6a` | Lab 1 Use Case & Lab 3 Sequence Diagram[cite: 11, 33] | **convergence** | `AppointmentService.book_appointment` implements the happy path, duplicate active appointment check (`4a`), full-slot check (`4b`), and SMS retry fallback (`6a`). |
+| `Book Appointment` main path & branches `4a`, `4b`, `6a` | Lab 1 Use Case & Lab 3 Sequence Diagram | **convergence** | `AppointmentService.book_appointment` implements the happy path, duplicate active appointment check (`4a`), full-slot check (`4b`), and SMS retry fallback (`6a`). |
 | `AppointmentStatus` states (`Booked`, `Confirmed`, `Completed`, `Cancelled`, `NoShow`) | Lab 2 Class Diagram & Lab 3 State Diagram | **convergence** | All five states and guarded transitions are implemented in `Appointment` and `AppointmentService`. |
 | Persistence layer & transactional locking | Lab 2 ERD (`APPOINTMENTS`, `DONATION_SLOTS`) & Lab 4 (`Relational Database`, `ADR-001`) | **divergence** | The vertical slice uses in-memory dictionaries in `AppointmentService` rather than a relational database with SQL transactions/row locks (`ADR-001`). |
 | `Web Booking App` UI & HTTP endpoints | Lab 1 (`Browse Slots`, `Manage Slots`) & Lab 4 (`Web Booking App`, `Booking API`) | **absence** | No web UI, HTTP API routes, or nurse slot-creation endpoints are implemented yet in this vertical slice. |
