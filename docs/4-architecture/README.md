@@ -1,34 +1,28 @@
 # Lab 4 — Architecture
 
-The model is one text file: [workspace.dsl](workspace.dsl) (Structurizr DSL). Both pictures below are **views of that
-one model**, exported from it.
+## System Context Diagram (C4 Level 1)
 
-## System context view
+![System Context Diagram](context.svg)
 
-![System context view](context.svg)
+## Container Diagram (C4 Level 2)
 
-## Container view
+![Container Diagram](containers.svg)
 
-![Container view](containers.svg)
+Source model: [workspace.dsl](workspace.dsl)
 
-| Container | Technology | What it is responsible for |
-|---|---|---|
-| **Web App** | _TODO_ | _TODO_ |
-| **API** | _TODO_ | _TODO_ |
-| **Database** | _TODO_ | _TODO_ |
+## Containers
 
-## ADR-001 — TODO: the decision, as one short sentence
+| Container | Responsibility | Technology / Type |
+| --- | --- | --- |
+| `Web Booking App` | Presents open slots to donors, submits bookings/cancellations, and provides nurse views for slots and outcomes. | Web UI |
+| `Booking API` | Validates business rules (`BR-1` to `BR-4`), manages appointment status transitions, and triggers SMS notifications. | Application Service |
+| `Relational Database` | Persists `Donors`, `Nurses`, `DonationTypes`, `DonationSlots`, and `Appointments` with relational constraints. | Database |
 
-**Status:** accepted
+## Architecture Decision Record (ADR)
 
-**Context.** _TODO: the situation that makes a decision necessary, and what makes it hard. Refer to your models:
-a use case step, an extension, a business rule._
+### ADR-001: Keep slot capacity and active-appointment checks in `Booking API` inside a transactional write
 
-**Decision.** _TODO: what you decided, in the active voice: "The API …"._
-
-**Consequences.**
-
-- ✓ _TODO: what becomes easier or safer_
-- ✗ _TODO: what becomes harder — every real decision has a price_
-
-**Alternatives that were rejected.** _TODO (optional): what else you considered, and why not._
+* **Status:** Accepted
+* **Context:** Concurrent booking requests or confirmation actions could reserve more appointments than a slot's `capacity` (`BR-1`, `BR-3`), or allow a donor to create more than one active (`Booked`/`Confirmed`) appointment (`BR-2`). Relying only on read-then-write checks without atomic validation risks race conditions (`F2` from Lab 3).
+* **Decision:** Perform donor active-appointment validation, slot availability validation, and `Appointment` creation (`Booked`) together inside a single transactional operation in `Booking API`, and queue SMS retries on `SMS Service` failure (`6a`) rather than rolling back a valid booking.
+* **Consequences:** Booking and status transitions stay consistent under concurrent requests, while `SMS Service` outages do not lose valid bookings; this adds transaction/locking logic in the application service and requires a retry queue for failed SMS deliveries.
