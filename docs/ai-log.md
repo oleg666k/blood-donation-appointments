@@ -1,10 +1,3 @@
-# AI log
-
-One short entry per lab — a few honest lines are enough.
-If you did not use AI in a lab, write one line instead: "Lab 2 — AI not used."
-Never give an AI tool passwords, keys or other people's personal data.
-
-
 ## Lab 1
 
 * **Asked:**  Advice on how to structure the system description, use case diagram, and specification for Blood donation appointments (specifically focusing on Book Appointment as the main use case)
@@ -21,3 +14,9 @@ Never give an AI tool passwords, keys or other people's personal data.
 * **Asked:** Advice on designing a sequence diagram with alt branches for Book Appointment, a state diagram for Appointment, traceability and state tables, and identifying behavioral findings (F1, F2).
 * **Accepted:** Recommended modeling 4a, 4b, and 6a as explicit alt branches in Mermaid sequenceDiagram, keeping Booked, Confirmed, Completed, Cancelled, and NoShow aligned with Lab 2, and documenting concurrency/lifecycle findings.
 * **Rejected:** • Advised against cluttering the sequence diagram with authentication or low-level UI rendering steps.
+
+## Lab 4
+
+* **Asked:** Advice on designing a C4 Structurizr DSL model (workspace.dsl), container summary table, and an architecture decision record (ADR-001) for Blood donation appointments.
+* **Accepted:** Recommended splitting the system into Web Booking App, Booking API, and Relational Database, keeping SMS Service outside the system boundary, and documenting transactional capacity/active-booking checks in ADR-001.
+* **Rejected:** • Advised against splitting into microservices or adding extra internal components not needed for the core booking domain.
