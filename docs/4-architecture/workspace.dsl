@@ -1,57 +1,59 @@
-workspace "Name of Your System" "One sentence: what the system is for." {
+workspace "Blood donation appointments" "C4 architecture model for blood donation appointment booking" {
 
     model {
-        roleOne = person "Role One" "What this person wants from the system"
-        roleTwo = person "Role Two" "What this person wants from the system"
+        donor = person "Donor" "Browses open slots, books and cancels donation appointments."
+        nurse = person "Nurse" "Manages donation slots and records visit outcomes."
+        smsService = softwareSystem "SMS Service" "External SMS gateway sending booking confirmations, cancellations, and reminders." "External System"
 
-        yourSystem = softwareSystem "Name of Your System" "What the system does, in one sentence" {
-            webApp = container "Web App" "What the users see and do here" "HTML, JavaScript" "Browser"
-            api = container "API" "The business rules of the system" "Python"
-            database = container "Database" "What the system remembers" "SQLite" "Database"
+        donationSystem = softwareSystem "Blood Donation System" "Schedules blood donation appointments, tracks slot capacity, and manages appointment statuses." {
+            webApp = container "Web Booking App" "Provides donor and nurse UI for viewing slots, booking appointments, and managing outcomes." "Web UI"
+            apiApp = container "Booking API" "Enforces business rules (slot capacity, single active appointment, lifecycle transitions) and coordinates notifications." "Application Service"
+            database = container "Relational Database" "Stores donors, nurses, donation types, donation slots, and appointments." "Database"
         }
 
-        externalSystem = softwareSystem "External System" "What it does for your system" "External"
-
-        roleOne -> webApp "Does something with"
-        roleTwo -> webApp "Does something else with"
-        webApp -> api "Calls" "JSON/HTTP"
-        api -> database "Reads and writes" "SQL"
-        api -> externalSystem "Sends something through" "HTTPS"
+        donor -> webApp "Browses slots, books and cancels appointments" "HTTPS"
+        nurse -> webApp "Manages slots and records visit outcomes" "HTTPS"
+        webApp -> apiApp "Calls booking and slot endpoints" "HTTPS / JSON"
+        apiApp -> database "Reads and writes slots, appointments, and donors" "SQL"
+        apiApp -> smsService "Sends booking and cancellation notifications" "HTTPS"
+        smsService -> donor "Delivers SMS confirmations and reminders" "SMS"
     }
 
     views {
-        systemContext yourSystem "context" {
+        systemContext donationSystem "SystemContext" {
             include *
-            autolayout tb
+            autoLayout
         }
-        container yourSystem "containers" {
+
+        container donationSystem "Containers" {
             include *
-            autolayout tb
+            autoLayout
         }
+
         styles {
             element "Person" {
                 shape Person
-                background #08427b
+                background #1d4ed8
                 color #ffffff
             }
             element "Software System" {
-                background #1168bd
+                background #2563eb
                 color #ffffff
             }
-            element "External" {
-                background #8a8a8a
+            element "External System" {
+                background #64748b
                 color #ffffff
             }
             element "Container" {
-                background #438dd5
+                background #0284c7
                 color #ffffff
             }
             element "Database" {
                 shape Cylinder
-            }
-            element "Browser" {
-                shape WebBrowser
+                background #0369a1
+                color #ffffff
             }
         }
     }
+
 }
